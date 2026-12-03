@@ -25,11 +25,11 @@ internal sealed class DynamicOnlineStatus : IGitHubPluginUpdates, IBotCardsFarme
 	// Tracks active cancellation tokens for pending background tasks
 	private static readonly ConcurrentDictionary<string, CancellationTokenSource> PendingIdleTasks = new();
 
-	public Task OnLoaded() {
+	public Task OnLoaded(CancellationToken cancellationToken = default) {
 		return Task.CompletedTask;
 	}
 
-	public Task OnBotInitModules(Bot bot, IReadOnlyDictionary<string, JsonElement>? additionalConfigProperties = null) {
+	public Task OnBotInitModules(Bot bot, IReadOnlyDictionary<string, JsonElement>? additionalConfigProperties = null, CancellationToken cancellationToken = default) {
 		if (additionalConfigProperties == null) {
 			BotConfigs[bot.BotName] = new PluginBotConfig(false, 10);
 			return Task.CompletedTask;
@@ -53,7 +53,7 @@ internal sealed class DynamicOnlineStatus : IGitHubPluginUpdates, IBotCardsFarme
 		return Task.CompletedTask;
 	}
 
-	public Task OnBotFarmingStarted(Bot bot) {
+	public Task OnBotFarmingStarted(Bot bot, CancellationToken cancellationToken = default) {
 		if (!BotConfigs.TryGetValue(bot.BotName, out PluginBotConfig? config) || !config.IsEnabled) {
 			return Task.CompletedTask;
 		}
@@ -70,11 +70,11 @@ internal sealed class DynamicOnlineStatus : IGitHubPluginUpdates, IBotCardsFarme
 		return Task.CompletedTask;
 	}
 
-	public Task OnBotFarmingFinished(Bot bot, bool farmedSomething) {
+	public Task OnBotFarmingFinished(Bot bot, bool farmedSomething, CancellationToken cancellationToken = default) {
 		return Task.CompletedTask;
 	}
 
-	public Task OnBotFarmingStopped(Bot bot) {
+	public Task OnBotFarmingStopped(Bot bot, CancellationToken cancellationToken = default) {
 		return HandleIdleState(bot, "Stopped");
 	}
 
